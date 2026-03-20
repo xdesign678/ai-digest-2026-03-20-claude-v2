@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Visa 为人工智能代理发起的交易准备支付系统</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0D0D0D;
+  --surface: #161616;
+  --surface-raised: #1E1E1E;
+  --border: #2E2E2E;
+  --text-primary: #E8E6E3;
+  --text-secondary: #9A9A9A;
+  --text-tertiary: #5C5C5C;
+  --accent: #C96A00;
+  --accent-light: #E88B1A;
+  --accent-dim: rgba(201,106,0,0.12);
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --font: "Inter","Noto Sans SC",-apple-system,sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: var(--bg);
+  color: var(--text-primary);
+  font-family: var(--font);
+  font-size: 15px;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+}
+.wrap {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 64px 24px 120px;
+}
+.hero { margin-bottom: 48px; }
+.hero-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  background: var(--accent-dim);
+  border: 1px solid rgba(201,106,0,0.25);
+  border-radius: 999px;
+  color: var(--accent-light);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  margin-bottom: 24px;
+}
+.hero h1 {
+  font-size: clamp(22px, 4vw, 30px);
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--text-primary);
+  letter-spacing: -0.02em;
+  margin-bottom: 12px;
+}
+.hero-source { font-size: 13px; color: var(--text-tertiary); }
+.summary {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 20px 24px;
+  margin-bottom: 40px;
+}
+.summary-title {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+  margin-bottom: 16px;
+}
+.summary-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+.summary-item:last-child { border-bottom: none; }
+.summary-num {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  background: var(--accent-dim);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--accent-light);
+  margin-top: 1px;
+}
+.section-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+  margin-bottom: 16px;
+  padding-left: 4px;
+}
+.section-count { color: var(--text-secondary); font-weight: 400; text-transform: none; letter-spacing: 0; }
+.cards { display: flex; flex-direction: column; gap: 14px; }
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 20px 22px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.card:hover {
+  background: var(--surface-raised);
+  border-color: rgba(201,106,0,0.3);
+}
+.card:hover .card-arrow { transform: translateX(3px); color: var(--accent-light); }
+.card-num { font-size: 11px; font-weight: 600; color: var(--text-tertiary); letter-spacing: 0.05em; }
+.card-title { font-size: 15px; font-weight: 600; line-height: 1.45; color: var(--text-primary); }
+.card-desc {
+  font-size: 13.5px;
+  line-height: 1.7;
+  color: var(--text-secondary);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.card-footer { display: flex; align-items: center; justify-content: space-between; margin-top: 4px; }
+.card-more { font-size: 12px; font-weight: 500; color: var(--accent); }
+.card-arrow { font-size: 16px; color: var(--text-tertiary); transition: all 0.2s ease; }
+.source {
+  margin-top: 40px;
+  padding: 16px 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  font-size: 13px;
+  color: var(--text-tertiary);
+}
+.source a { color: var(--text-secondary); text-decoration: none; word-break: break-all; }
+.source a:hover { color: var(--accent-light); }
+.modal { display: none; position: fixed; inset: 0; z-index: 1000; }
+.modal.active { display: block; }
+.modal-overlay {
+  position: absolute; inset: 0;
+  background: rgba(0,0,0,0.75);
+  backdrop-filter: blur(4px);
+}
+.modal-sheet {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  background: var(--surface);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  animation: slideUp 0.3s cubic-bezier(0.32, 0.72, 0, 1);
+}
+@keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+.modal-handle {
+  width: 36px; height: 4px;
+  background: var(--border);
+  border-radius: 999px;
+  margin: 12px auto 0;
+  flex-shrink: 0;
+}
+.modal-content-scroll {
+  flex: 1; overflow-y: auto;
+  padding: 24px 24px 16px;
+  -webkit-overflow-scrolling: touch;
+}
+.modal-title {
+  font-size: 20px; font-weight: 700;
+  line-height: 1.3; color: var(--text-primary);
+  letter-spacing: -0.01em;
+  margin-bottom: 20px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+.modal-content-scroll p {
+  font-size: 15.5px; line-height: 1.85;
+  color: var(--text-secondary); margin-bottom: 16px;
+}
+.original-toggle { margin-top: 24px; border-top: 1px solid var(--border); padding-top: 16px; }
+.original-toggle summary {
+  cursor: pointer; font-size: 13px; font-weight: 500;
+  color: var(--text-tertiary); user-select: none; padding: 4px 0;
+}
+.original-toggle[open] summary { color: var(--accent); }
+.original-text p {
+  font-size: 13.5px; line-height: 1.75;
+  color: var(--text-tertiary);
+  margin-top: 12px; padding: 12px;
+  background: var(--bg); border-radius: var(--radius-sm);
+}
+.modal-bottom-bar {
+  flex-shrink: 0;
+  padding: 16px 24px max(16px, env(safe-area-inset-bottom));
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+}
+.modal-close-btn {
+  width: 100%; padding: 14px 24px;
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  color: var(--text-primary);
+  font-family: var(--font);
+  font-size: 15px; font-weight: 600;
+  cursor: pointer; transition: all 0.2s ease;
+}
+.modal-close-btn:hover { background: #252525; border-color: #3A3A3A; }
+.modal-close-btn:active { transform: scale(0.98); }
+.footer {
+  margin-top: 48px; text-align: center;
+  font-size: 12px; color: var(--text-tertiary); padding-bottom: 32px;
+}
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 999px; }
+</style>
+
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="hero-tag">📡 AI 每日精选 · 2026-03-20</div>
+    <h1>Visa 为人工智能代理发起的交易准备支付系统</h1>
+    <div class="hero-source">来源：AINews-3</div>
+  </header>
+
+  <div class="summary">
+    <div class="summary-title">内容速览</div>
+    <div class="summary-item">
+  <span class="summary-num">1</span>
+  <span>Visa 为人工智能代理发起的交易准备支付系统</span>
+</div><div class="summary-item">
+  <span class="summary-num">2</span>
+  <span>支付依赖于一个简单的模型：一个人决定买东西，然后银行或卡网络处理交易。随着 Visa 测试人工智能代理如何发起付款，这种模式开始发生变化。银行业的新研究表明，在某些情况下，软件代理</span>
+</div><div class="summary-item">
+  <span class="summary-num">3</span>
+  <span>支付系统是围绕人类身份和意图构建的。如今的卡交易取决于验证某人是否已授权购买。如果人工智能代理开始发起交易，银行将需要新的方法来在系统级别确认身份和意图。这包括决定代理如何证明它是</span>
+</div>
+  </div>
+
+  <div class="section-label">
+    正文阅读 <span class="section-count">· 7 个章节</span>
+  </div>
+
+  <div class="cards">
+    
+<div class="card" onclick="openModal('m1')">
+  <div class="card-num">1</div>
+  <div class="card-title">Visa 为人工智能代理发起的交易准备支付系统</div>
+  <div class="card-desc">人工智能业务战略 人工智能</div>
+  <div class="card-footer">
+    <span class="card-more">阅读全文</span>
+    <span class="card-arrow">→</span>
+  </div>
+</div>
+<div id="m1" class="modal">
+  <div class="modal-overlay" onclick="closeModal('m1')"></div>
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-content-scroll">
+      <h3 class="modal-title">Visa 为人工智能代理发起的交易准备支付系统</h3>
+      Visa 为人工智能代理发起的交易准备支付系统<br>人工智能业务战略<br>人工智能
+      <details class="original-toggle">
+        <summary>📖 原文对照</summary>
+        <div class="original-text">Visa prepares payment systems for AI agent-initiated transactions<br>AI BUSINESS STRATEGY<br>ARTIFICIAL INTELLIGENCE</div>
+      </details>
+    </div>
+    <div class="modal-bottom-bar">
+      <button class="modal-close-btn" onclick="closeModal('m1')">← 返回</button>
+    </div>
+  </div>
+</div>
+<div class="card" onclick="openModal('m2')">
+  <div class="card-num">2</div>
+  <div class="card-title">支付依赖于一个简单的模型：一个人决定买东西，然后银行或卡网络处理交易。随着 Visa 测试人工智能代理如何发起付款，这种模式开始发生变化。银行业的新研究表明，在</div>
+  <div class="card-desc">根据 Visa 发布并由 The Paypers 报道的信息，该计划的重点是在人工智能系统作为发起方的情况下实现安全交易。人工智能代理可以在给出目标或一组规则后执行任务，而不是由客户确认购买。 交易如何开始</div>
+  <div class="card-footer">
+    <span class="card-more">阅读全文</span>
+    <span class="card-arrow">→</span>
+  </div>
+</div>
+<div id="m2" class="modal">
+  <div class="modal-overlay" onclick="closeModal('m2')"></div>
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-content-scroll">
+      <h3 class="modal-title">支付依赖于一个简单的模型：一个人决定买东西，然后银行或卡网络处理交易。随着 Visa 测试人工智能代理如何发起付款，这种模式开始发生变化。银行业的新研究表明，在</h3>
+      支付依赖于一个简单的模型：一个人决定买东西，然后银行或卡网络处理交易。随着 Visa 测试人工智能代理如何发起付款，这种模式开始发生变化。银行业的新研究表明，在某些情况下，软件代理可能很快就会扮演这一角色。<br>根据 Visa 发布并由 The Paypers 报道的信息，该计划的重点是在人工智能系统作为发起方的情况下实现安全交易。人工智能代理可以在给出目标或一组规则后执行任务，而不是由客户确认购买。<br>交易如何开始
+      <details class="original-toggle">
+        <summary>📖 原文对照</summary>
+        <div class="original-text">Payments rely on a simple model: a person decides to buy something, and a bank or card network processes the transaction. That model is starting to change as Visa tests how AI agents can initiate payments. New work in the banking sector suggests that, in some cases, software agents may soon take on that role.<br>According to information published by Visa and reported by The Paypers, the programme focuses on enabling secure transactions where AI systems act as the initiating party. Instead of a customer confirming a purchase, an AI agent could carry out the task after being given a goal or set of rules.<br>How transactions begin</div>
+      </details>
+    </div>
+    <div class="modal-bottom-bar">
+      <button class="modal-close-btn" onclick="closeModal('m2')">← 返回</button>
+    </div>
+  </div>
+</div>
+<div class="card" onclick="openModal('m3')">
+  <div class="card-num">3</div>
+  <div class="card-title">支付系统是围绕人类身份和意图构建的。如今的卡交易取决于验证某人是否已授权购买。如果人工智能代理开始发起交易，银行将需要新的方法来在系统级别确认身份和意图。这包括</div>
+  <div class="card-desc">在 Visa 的模型中，软件代理可以根据用户定义的规则，通过有限的人工输入来处理常规或重复购买。例如，系统可以监控供应水平并比较价格，然后在满足某些条件时完成交易。德国世界报和 Investing.com 的报道称，该公司认为这与早期在线支付的变革规模相似，当时银行必须适应新型交易流程。 控制与合规性</div>
+  <div class="card-footer">
+    <span class="card-more">阅读全文</span>
+    <span class="card-arrow">→</span>
+  </div>
+</div>
+<div id="m3" class="modal">
+  <div class="modal-overlay" onclick="closeModal('m3')"></div>
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-content-scroll">
+      <h3 class="modal-title">支付系统是围绕人类身份和意图构建的。如今的卡交易取决于验证某人是否已授权购买。如果人工智能代理开始发起交易，银行将需要新的方法来在系统级别确认身份和意图。这包括</h3>
+      支付系统是围绕人类身份和意图构建的。如今的卡交易取决于验证某人是否已授权购买。如果人工智能代理开始发起交易，银行将需要新的方法来在系统级别确认身份和意图。这包括决定代理如何证明它是代表用户行事，以及它应该拥有多少自主权。<br>在 Visa 的模型中，软件代理可以根据用户定义的规则，通过有限的人工输入来处理常规或重复购买。例如，系统可以监控供应水平并比较价格，然后在满足某些条件时完成交易。德国世界报和 Investing.com 的报道称，该公司认为这与早期在线支付的变革规模相似，当时银行必须适应新型交易流程。<br>控制与合规性
+      <details class="original-toggle">
+        <summary>📖 原文对照</summary>
+        <div class="original-text">Payment systems are built around human identity and intent. A card transaction today depends on verifying that a person has authorised a purchase. If AI agents begin to initiate transactions, banks will need new ways to confirm identity and intent at the system level. That includes deciding how an agent proves it is acting on behalf of a user, and how much autonomy it should have.<br>In Visa’s model, software agents could handle routine or repeat purchases with limited human input, based on user-defined rules. A system could, for example, monitor supply levels and compare prices, then complete a transaction when certain conditions are met. Reporting from Die Welt and Investing.com says the company sees this as similar in scale to the early change toward online payments, when banks had to adapt to a new type of transaction flow.<br>Control and compliance</div>
+      </details>
+    </div>
+    <div class="modal-bottom-bar">
+      <button class="modal-close-btn" onclick="closeModal('m3')">← 返回</button>
+    </div>
+  </div>
+</div>
+<div class="card" onclick="openModal('m4')">
+  <div class="card-num">4</div>
+  <div class="card-title">参与早期试验的银行正在测试这些想法在实践中的效果。德国商业银行和德国中央合作银行正在探索如何在不违反合规规则的情况下将人工智能代理集成到现有系统中。这包括与欺诈</div>
+  <div class="card-desc">RepRisk 报告发现，银行已经在处理与人工智能相关的更频繁且成本更高的问题。报告指出，这些事件可能导致数百万美元的损失。 Visa 的工作重点是基础设施，而不是面向消费者的工具。它正在研究当“客户”是一个软件时支付网络应该如何运作。这包括定义如何对代理进行身份验证以及如何批准交易。它还涵盖了出现问题时如何处理争议。</div>
+  <div class="card-footer">
+    <span class="card-more">阅读全文</span>
+    <span class="card-arrow">→</span>
+  </div>
+</div>
+<div id="m4" class="modal">
+  <div class="modal-overlay" onclick="closeModal('m4')"></div>
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-content-scroll">
+      <h3 class="modal-title">参与早期试验的银行正在测试这些想法在实践中的效果。德国商业银行和德国中央合作银行正在探索如何在不违反合规规则的情况下将人工智能代理集成到现有系统中。这包括与欺诈</h3>
+      参与早期试验的银行正在测试这些想法在实践中的效果。德国商业银行和德国中央合作银行正在探索如何在不违反合规规则的情况下将人工智能代理集成到现有系统中。这包括与欺诈、审计跟踪和客户同意相关的检查。这些领域受到严格监管，这意味着交易发起方式的任何变化仍必须符合监管标准。<br>RepRisk 报告发现，银行已经在处理与人工智能相关的更频繁且成本更高的问题。报告指出，这些事件可能导致数百万美元的损失。<br>Visa 的工作重点是基础设施，而不是面向消费者的工具。它正在研究当“客户”是一个软件时支付网络应该如何运作。这包括定义如何对代理进行身份验证以及如何批准交易。它还涵盖了出现问题时如何处理争议。
+      <details class="original-toggle">
+        <summary>📖 原文对照</summary>
+        <div class="original-text">Banks involved in early trials are testing how these ideas work in practice. Commerzbank and DZ Bank are exploring how AI agents can be integrated into existing systems without breaking compliance rules. This includes checks related to fraud, audit trails, and customer consent. These areas are tightly regulated, which means any change to how transactions are initiated must still meet oversight standards.<br>A RepRisk report found that banks are already dealing with more frequent and costly issues linked to AI. The report states that these incidents can lead to multi-million-dollar losses.<br>Visa’s work is focused on infrastructure not consumer-facing tools. It’s working on how payment networks should behave when the “customer” is a piece of software. That includes defining how agents are authenticated and how transactions are approved. It also covers how disputes are handled if something goes wrong.</div>
+      </details>
+    </div>
+    <div class="modal-bottom-bar">
+      <button class="modal-close-btn" onclick="closeModal('m4')">← 返回</button>
+    </div>
+  </div>
+</div>
+<div class="card" onclick="openModal('m5')">
+  <div class="card-num">5</div>
+  <div class="card-title">人工智能与企业采购</div>
+  <div class="card-desc">在大型组织中，采购通常涉及多个审批步骤。人工智能代理可以通过在设定的限制内处理日常购买来压缩该流程。这可以减少体力工作，但这也意味着公司需要明确的规则来规定代理人可以做什么。否则，错误或误用的风险就会增加。 大型机构正在投资人工智能，以实现后台工作自动化并降低成本。一些公司还在重组团队，以更多地关注数据和人工智能战略。监管机构正在密切关注人工智能在决策中的应</div>
+  <div class="card-footer">
+    <span class="card-more">阅读全文</span>
+    <span class="card-arrow">→</span>
+  </div>
+</div>
+<div id="m5" class="modal">
+  <div class="modal-overlay" onclick="closeModal('m5')"></div>
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-content-scroll">
+      <h3 class="modal-title">人工智能与企业采购</h3>
+      人工智能与企业采购<br>在大型组织中，采购通常涉及多个审批步骤。人工智能代理可以通过在设定的限制内处理日常购买来压缩该流程。这可以减少体力工作，但这也意味着公司需要明确的规则来规定代理人可以做什么。否则，错误或误用的风险就会增加。<br>大型机构正在投资人工智能，以实现后台工作自动化并降低成本。一些公司还在重组团队，以更多地关注数据和人工智能战略。监管机构正在密切关注人工智能在决策中的应用，尤其是在信用和欺诈检测等领域。
+      <details class="original-toggle">
+        <summary>📖 原文对照</summary>
+        <div class="original-text">AI and enterprise purchasing<br>In large organisations, procurement often involves multiple approval steps. AI agents could compress that process by handling routine purchases in set limits. This could reduce manual work, but it also means companies need clear rules about what agents are allowed to do. Without that, the risk of errors or misuse increases.<br>Large institutions are investing in AI to automate back-office work and reduce costs. Some are also reorganising teams to focus more on data and AI strategy. Regulators are paying closer attention to how AI is used in decision-making, especially in areas like credit and fraud detection.</div>
+      </details>
+    </div>
+    <div class="modal-bottom-bar">
+      <button class="modal-close-btn" onclick="closeModal('m5')">← 返回</button>
+    </div>
+  </div>
+</div>
+<div class="card" onclick="openModal('m6')">
+  <div class="card-num">6</div>
+  <div class="card-title">总而言之，这些发展表明支付可能成为人工智能代理可以拥有更大自主权的首要领域之一。银行仍需要制定规则、监控活动并处理异常情况。但在某些情况下，发起交易的日常行为可</div>
+  <div class="card-desc">Visa 当前阶段的重点是测试和系统设计。随着人工智能系统承担更多责任，金融基础设施将需要适应一种新型用户，即不持有银行卡但仍可以进行购买的用户。 （照片由 CardMapr.nl 提供）</div>
+  <div class="card-footer">
+    <span class="card-more">阅读全文</span>
+    <span class="card-arrow">→</span>
+  </div>
+</div>
+<div id="m6" class="modal">
+  <div class="modal-overlay" onclick="closeModal('m6')"></div>
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-content-scroll">
+      <h3 class="modal-title">总而言之，这些发展表明支付可能成为人工智能代理可以拥有更大自主权的首要领域之一。银行仍需要制定规则、监控活动并处理异常情况。但在某些情况下，发起交易的日常行为可</h3>
+      总而言之，这些发展表明支付可能成为人工智能代理可以拥有更大自主权的首要领域之一。银行仍需要制定规则、监控活动并处理异常情况。但在某些情况下，发起交易的日常行为可能需要较少的直接人工输入。<br>Visa 当前阶段的重点是测试和系统设计。随着人工智能系统承担更多责任，金融基础设施将需要适应一种新型用户，即不持有银行卡但仍可以进行购买的用户。<br>（照片由 CardMapr.nl 提供）
+      <details class="original-toggle">
+        <summary>📖 原文对照</summary>
+        <div class="original-text">Taken together, these developments suggest that payments could become one of the first areas where AI agents could act with greater autonomy. Banks will still need to set rules, monitor activity, and handle exceptions. But the day-to-day act of initiating a transaction may, in some cases, require less direct human input.<br>Visa’s current phase is focused on testing and system design. As AI systems take on more responsibility, financial infrastructure will need to adapt to a new type of user, one that does not hold a card but can still make a purchase.<br>(Photo by CardMapr.nl)</div>
+      </details>
+    </div>
+    <div class="modal-bottom-bar">
+      <button class="modal-close-btn" onclick="closeModal('m6')">← 返回</button>
+    </div>
+  </div>
+</div>
+<div class="card" onclick="openModal('m7')">
+  <div class="card-num">7</div>
+  <div class="card-title">另请参阅：高盛认为人工智能投资将转向数据中心</div>
+  <div class="card-desc">作为一名科技记者，Zul 关注的话题包括云计算、网络安全和企业行业的颠覆性技术。他拥有现代专业知识</div>
+  <div class="card-footer">
+    <span class="card-more">阅读全文</span>
+    <span class="card-arrow">→</span>
+  </div>
+</div>
+<div id="m7" class="modal">
+  <div class="modal-overlay" onclick="closeModal('m7')"></div>
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-content-scroll">
+      <h3 class="modal-title">另请参阅：高盛认为人工智能投资将转向数据中心</h3>
+      另请参阅：高盛认为人工智能投资将转向数据中心<br>作为一名科技记者，Zul 关注的话题包括云计算、网络安全和企业行业的颠覆性技术。他拥有现代专业知识
+      <details class="original-toggle">
+        <summary>📖 原文对照</summary>
+        <div class="original-text">See also: Goldman Sachs sees AI investment change to data centres<br>As a tech journalist, Zul focuses on topics including cloud computing, cybersecurity, and disruptive technology in the enterprise industry. He has expertise in moder</div>
+      </details>
+    </div>
+    <div class="modal-bottom-bar">
+      <button class="modal-close-btn" onclick="closeModal('m7')">← 返回</button>
+    </div>
+  </div>
+</div>
+  </div>
+
+  <div class="source">
+    📄 原文链接：<a href="https://www.artificialintelligence-news.com/news/visa-prepares-payment-systems-for-ai-agent-initiated-transactions/" target="_blank">https://www.artificialintelligence-news.com/news/visa-prepares-payment-systems-for-ai-agent-initiated-transactions/</a>
+  </div>
+
+  <div class="footer">
+    AI 每日精选 · 自动抓取翻译 · 周一～周五 11:00 推送
+  </div>
+</div>
+
+<script>
+function openModal(id) {
+  var m = document.getElementById(id);
+  m.classList.add('active');
+  document.body.style.overflow = 'hidden';
+  m.querySelector('.modal-content-scroll').scrollTop = 0;
+}
+function closeModal(id) {
+  var m = document.getElementById(id);
+  m.classList.remove('active');
+  document.body.style.overflow = '';
+}
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') {
+    document.querySelectorAll('.modal.active').forEach(function(m) {
+      m.classList.remove('active');
+    });
+    document.body.style.overflow = '';
+  }
+});
+</script>
+</body>
+</html>
